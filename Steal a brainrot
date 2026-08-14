@@ -1,0 +1,848 @@
+--========================================================
+-- 📍 TP RGB COMPACTO
+-- CREATOR IS @growagarden8891762
+--========================================================
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local LocalPlayer = Players.LocalPlayer
+
+--========================================================
+-- VARIÁVEIS
+--========================================================
+
+local PontoSalvo = nil
+local EmMovimento = false
+local InfJumpAtivo = false
+local AntiRagdollAtivo = false
+local DescerParaAlvo = false
+
+local TAMANHO_PASSO = 12
+local VELOCIDADE_TP = 0.08
+local ALTURA_MAXIMA = 12
+
+local Gui = Instance.new("ScreenGui")
+Gui.Name = "TpRGBCompacto"
+Gui.ResetOnSpawn = false
+Gui.IgnoreGuiInset = true
+Gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+Gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+--========================================================
+-- BOTÃO LATERAL
+--========================================================
+
+local SideButton = Instance.new("TextButton")
+SideButton.Name = "SideButton"
+SideButton.Size = UDim2.new(0,48,0,48)
+SideButton.Position = UDim2.new(0.03,0,0.45,0)
+SideButton.BackgroundColor3 = Color3.fromRGB(15,15,18)
+SideButton.Text = "📍"
+SideButton.TextSize = 22
+SideButton.TextColor3 = Color3.new(1,1,1)
+SideButton.AutoButtonColor = false
+SideButton.Visible = false
+SideButton.Active = true
+SideButton.Parent = Gui
+
+local SideCorner = Instance.new("UICorner")
+SideCorner.CornerRadius = UDim.new(1,0)
+SideCorner.Parent = SideButton
+
+local SideStroke = Instance.new("UIStroke")
+SideStroke.Thickness = 2
+SideStroke.Parent = SideButton
+
+--========================================================
+-- PAINEL COMPACTO
+--========================================================
+
+local Frame = Instance.new("Frame")
+Frame.Name = "Main"
+Frame.Size = UDim2.new(0,235,0,345)
+Frame.Position = UDim2.new(0.05,0,0.12,0)
+Frame.BackgroundColor3 = Color3.fromRGB(15,15,19)
+Frame.BorderSizePixel = 0
+Frame.Active = true
+Frame.Parent = Gui
+
+local FrameCorner = Instance.new("UICorner")
+FrameCorner.CornerRadius = UDim.new(0,15)
+FrameCorner.Parent = Frame
+
+local FrameStroke = Instance.new("UIStroke")
+FrameStroke.Thickness = 2
+FrameStroke.Parent = Frame
+
+--========================================================
+-- CABEÇALHO
+--========================================================
+
+local Header = Instance.new("Frame")
+Header.Size = UDim2.new(1,0,0,38)
+Header.BackgroundColor3 = Color3.fromRGB(8,8,11)
+Header.BorderSizePixel = 0
+Header.Active = true
+Header.Parent = Frame
+
+local HeaderCorner = Instance.new("UICorner")
+HeaderCorner.CornerRadius = UDim.new(0,15)
+HeaderCorner.Parent = Header
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1,-45,1,0)
+Title.Position = UDim2.new(0,10,0,0)
+Title.BackgroundTransparency = 1
+Title.Text = "CREATOR IS @growagarden8891762"
+Title.TextColor3 = Color3.new(1,1,1)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 9
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = Header
+
+local Close = Instance.new("TextButton")
+Close.Size = UDim2.new(0,27,0,27)
+Close.Position = UDim2.new(1,-33,0,5)
+Close.BackgroundColor3 = Color3.fromRGB(45,45,50)
+Close.Text = "×"
+Close.TextColor3 = Color3.new(1,1,1)
+Close.Font = Enum.Font.GothamBold
+Close.TextSize = 19
+Close.AutoButtonColor = false
+Close.Parent = Header
+
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(1,0)
+CloseCorner.Parent = Close
+
+--========================================================
+-- FUNÇÃO LABEL
+--========================================================
+
+local function Label(text,y)
+
+	local L = Instance.new("TextLabel")
+	L.Size = UDim2.new(0.9,0,0,16)
+	L.Position = UDim2.new(0.05,0,0,y)
+	L.BackgroundTransparency = 1
+	L.Text = text
+	L.TextColor3 = Color3.fromRGB(215,215,220)
+	L.Font = Enum.Font.Gotham
+	L.TextSize = 9
+	L.TextXAlignment = Enum.TextXAlignment.Left
+	L.Parent = Frame
+
+	return L
+end
+
+--========================================================
+-- BOTÃO +
+--========================================================
+
+local function CircleButton(text,x,y)
+
+	local B = Instance.new("TextButton")
+	B.Size = UDim2.new(0,29,0,29)
+	B.Position = UDim2.new(0,x,0,y)
+	B.BackgroundColor3 = Color3.fromRGB(45,45,50)
+	B.Text = text
+	B.TextColor3 = Color3.new(1,1,1)
+	B.Font = Enum.Font.GothamBold
+	B.TextSize = 14
+	B.AutoButtonColor = false
+	B.Parent = Frame
+
+	local C = Instance.new("UICorner")
+	C.CornerRadius = UDim.new(1,0)
+	C.Parent = B
+
+	return B
+end
+
+--========================================================
+-- DISTÂNCIA
+--========================================================
+
+local LabelDist = Label(
+	"📏 Distância: "..TAMANHO_PASSO,
+	45
+)
+
+local BtnMenosDist = CircleButton("−",12,63)
+local BtnMaisDist = CircleButton("+",48,63)
+
+--========================================================
+-- VELOCIDADE
+--========================================================
+
+local LabelVel = Label(
+	"⚡ Velocidade: "..string.format("%.2f",VELOCIDADE_TP).."s",
+	86
+)
+
+local BtnMenosVel = CircleButton("−",12,104)
+local BtnMaisVel = CircleButton("+",48,104)
+
+--========================================================
+-- ALTURA
+--========================================================
+
+local LabelAltura = Label(
+	"🔝 Altura de Voo: "..ALTURA_MAXIMA,
+	127
+)
+
+local BtnMenosAltura = CircleButton("−",12,145)
+local BtnMaisAltura = CircleButton("+",48,145)
+
+--========================================================
+-- INF JUMP
+--========================================================
+
+local BtnInfJump = Instance.new("TextButton")
+BtnInfJump.Size = UDim2.new(0.9,0,0,27)
+BtnInfJump.Position = UDim2.new(0.05,0,0,183)
+BtnInfJump.BackgroundColor3 = Color3.fromRGB(55,55,120)
+BtnInfJump.Text = "🦘 INF JUMP  •  OFF"
+BtnInfJump.TextColor3 = Color3.new(1,1,1)
+BtnInfJump.Font = Enum.Font.GothamBold
+BtnInfJump.TextSize = 9
+BtnInfJump.AutoButtonColor = false
+BtnInfJump.Parent = Frame
+
+local InfCorner = Instance.new("UICorner")
+InfCorner.CornerRadius = UDim.new(1,0)
+InfCorner.Parent = BtnInfJump
+
+--========================================================
+-- ANTI RAGDOLL
+--========================================================
+
+local BtnAntiRagdoll = Instance.new("TextButton")
+BtnAntiRagdoll.Size = UDim2.new(0.9,0,0,27)
+BtnAntiRagdoll.Position = UDim2.new(0.05,0,0,216)
+BtnAntiRagdoll.BackgroundColor3 = Color3.fromRGB(55,55,120)
+BtnAntiRagdoll.Text = "🛡️ ANTI RAGDOLL  •  OFF"
+BtnAntiRagdoll.TextColor3 = Color3.new(1,1,1)
+BtnAntiRagdoll.Font = Enum.Font.GothamBold
+BtnAntiRagdoll.TextSize = 9
+BtnAntiRagdoll.AutoButtonColor = false
+BtnAntiRagdoll.Parent = Frame
+
+local AntiCorner = Instance.new("UICorner")
+AntiCorner.CornerRadius = UDim.new(1,0)
+AntiCorner.Parent = BtnAntiRagdoll
+
+--========================================================
+-- SALVAR
+--========================================================
+
+local BtnSalvar = Instance.new("TextButton")
+BtnSalvar.Size = UDim2.new(0.9,0,0,27)
+BtnSalvar.Position = UDim2.new(0.05,0,0,249)
+BtnSalvar.BackgroundColor3 = Color3.fromRGB(35,120,70)
+BtnSalvar.Text = "💾 SALVAR POSIÇÃO"
+BtnSalvar.TextColor3 = Color3.new(1,1,1)
+BtnSalvar.Font = Enum.Font.GothamBold
+BtnSalvar.TextSize = 9
+BtnSalvar.AutoButtonColor = false
+BtnSalvar.Parent = Frame
+
+local SaveCorner = Instance.new("UICorner")
+SaveCorner.CornerRadius = UDim.new(1,0)
+SaveCorner.Parent = BtnSalvar
+
+--========================================================
+-- BOTÃO IR SUBINDO REDONDO
+--========================================================
+
+local BtnTp = Instance.new("TextButton")
+BtnTp.Size = UDim2.new(0,58,0,58)
+BtnTp.Position = UDim2.new(0.5,-29,0,282)
+BtnTp.BackgroundColor3 = Color3.fromRGB(35,105,180)
+BtnTp.Text = "🚀"
+BtnTp.TextColor3 = Color3.new(1,1,1)
+BtnTp.Font = Enum.Font.GothamBold
+BtnTp.TextSize = 25
+BtnTp.AutoButtonColor = false
+BtnTp.Parent = Frame
+
+local TpCorner = Instance.new("UICorner")
+TpCorner.CornerRadius = UDim.new(1,0)
+TpCorner.Parent = BtnTp
+
+local TpStroke = Instance.new("UIStroke")
+TpStroke.Thickness = 2
+TpStroke.Parent = BtnTp
+
+--========================================================
+-- DESCER
+--========================================================
+
+local BtnDescer = Instance.new("TextButton")
+BtnDescer.Size = UDim2.new(0,72,0,25)
+BtnDescer.Position = UDim2.new(0.05,0,0,309)
+BtnDescer.BackgroundColor3 = Color3.fromRGB(130,70,165)
+BtnDescer.Text = "⬇️ DESCER"
+BtnDescer.TextColor3 = Color3.new(1,1,1)
+BtnDescer.Font = Enum.Font.GothamBold
+BtnDescer.TextSize = 8
+BtnDescer.Visible = false
+BtnDescer.Parent = Frame
+
+local DescCorner = Instance.new("UICorner")
+DescCorner.CornerRadius = UDim.new(1,0)
+DescCorner.Parent = BtnDescer
+
+--========================================================
+-- CANCELAR
+--========================================================
+
+local BtnCancelar = Instance.new("TextButton")
+BtnCancelar.Size = UDim2.new(0,72,0,25)
+BtnCancelar.Position = UDim2.new(1,-84,0,309)
+BtnCancelar.BackgroundColor3 = Color3.fromRGB(185,50,55)
+BtnCancelar.Text = "❌ CANCELAR"
+BtnCancelar.TextColor3 = Color3.new(1,1,1)
+BtnCancelar.Font = Enum.Font.GothamBold
+BtnCancelar.TextSize = 8
+BtnCancelar.Parent = Frame
+
+local CancCorner = Instance.new("UICorner")
+CancCorner.CornerRadius = UDim.new(1,0)
+CancCorner.Parent = BtnCancelar
+
+--========================================================
+-- INFO
+--========================================================
+
+local Info = Instance.new("TextLabel")
+Info.Size = UDim2.new(0.9,0,0,14)
+Info.Position = UDim2.new(0.05,0,0,336)
+Info.BackgroundTransparency = 1
+Info.Text = "Nenhuma posição salva"
+Info.TextColor3 = Color3.fromRGB(160,160,170)
+Info.Font = Enum.Font.Gotham
+Info.TextSize = 7
+Info.TextXAlignment = Enum.TextXAlignment.Center
+Info.Parent = Frame
+
+--========================================================
+-- RGB NO PAINEL TODO
+--========================================================
+
+local Hue = 0
+
+RunService.RenderStepped:Connect(function(dt)
+
+	Hue = (Hue + dt * 0.18) % 1
+
+	local RGB = Color3.fromHSV(Hue,1,1)
+
+	FrameStroke.Color = RGB
+	SideStroke.Color = RGB
+	TpStroke.Color = RGB
+
+	-- RGB também no título
+	Title.TextColor3 = RGB
+
+	-- RGB no botão lateral
+	SideButton.TextColor3 = RGB
+end)
+
+--========================================================
+-- ABRIR / FECHAR
+--========================================================
+
+local PainelAberto = true
+local TamanhoOriginal = Frame.Size
+
+Close.MouseButton1Click:Connect(function()
+
+	if not PainelAberto then
+		return
+	end
+
+	PainelAberto = false
+
+	local T = TweenService:Create(
+		Frame,
+		TweenInfo.new(
+			0.18,
+			Enum.EasingStyle.Back,
+			Enum.EasingDirection.In
+		),
+		{
+			Size = UDim2.new(0,8,0,8)
+		}
+	)
+
+	T:Play()
+
+	T.Completed:Connect(function()
+
+		Frame.Visible = false
+		Frame.Size = TamanhoOriginal
+
+		SideButton.Visible = true
+
+		SideButton.Size = UDim2.new(0,1,0,1)
+
+		TweenService:Create(
+			SideButton,
+			TweenInfo.new(
+				0.2,
+				Enum.EasingStyle.Back,
+				Enum.EasingDirection.Out
+			),
+			{
+				Size = UDim2.new(0,48,0,48)
+			}
+		):Play()
+	end)
+end)
+
+SideButton.MouseButton1Click:Connect(function()
+
+	if PainelAberto then
+		return
+	end
+
+	PainelAberto = true
+	SideButton.Visible = false
+
+	Frame.Visible = true
+	Frame.Size = UDim2.new(0,8,0,8)
+
+	TweenService:Create(
+		Frame,
+		TweenInfo.new(
+			0.2,
+			Enum.EasingStyle.Back,
+			Enum.EasingDirection.Out
+		),
+		{
+			Size = TamanhoOriginal
+		}
+	):Play()
+end)
+
+--========================================================
+-- ARRASTAR PAINEL NO MOBILE
+--========================================================
+
+local Dragging = false
+local DragStart
+local StartPosition
+
+Header.InputBegan:Connect(function(input)
+
+	if input.UserInputType == Enum.UserInputType.Touch
+	or input.UserInputType == Enum.UserInputType.MouseButton1 then
+
+		Dragging = true
+		DragStart = input.Position
+		StartPosition = Frame.Position
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+
+	if not Dragging then
+		return
+	end
+
+	if input.UserInputType == Enum.UserInputType.Touch
+	or input.UserInputType == Enum.UserInputType.MouseMovement then
+
+		local Delta = input.Position - DragStart
+
+		Frame.Position = UDim2.new(
+			StartPosition.X.Scale,
+			StartPosition.X.Offset + Delta.X,
+			StartPosition.Y.Scale,
+			StartPosition.Y.Offset + Delta.Y
+		)
+	end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+
+	if input.UserInputType == Enum.UserInputType.Touch
+	or input.UserInputType == Enum.UserInputType.MouseButton1 then
+
+		Dragging = false
+	end
+end)
+
+--========================================================
+-- ARRASTAR BOTÃO LATERAL NO MOBILE
+--========================================================
+
+local SideDragging = false
+local SideStart
+local SidePosition
+
+SideButton.InputBegan:Connect(function(input)
+
+	if input.UserInputType == Enum.UserInputType.Touch
+	or input.UserInputType == Enum.UserInputType.MouseButton1 then
+
+		SideDragging = true
+		SideStart = input.Position
+		SidePosition = SideButton.Position
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+
+	if not SideDragging then
+		return
+	end
+
+	if input.UserInputType == Enum.UserInputType.Touch
+	or input.UserInputType == Enum.UserInputType.MouseMovement then
+
+		local Delta = input.Position - SideStart
+
+		SideButton.Position = UDim2.new(
+			SidePosition.X.Scale,
+			SidePosition.X.Offset + Delta.X,
+			SidePosition.Y.Scale,
+			SidePosition.Y.Offset + Delta.Y
+		)
+	end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+
+	if input.UserInputType == Enum.UserInputType.Touch
+	or input.UserInputType == Enum.UserInputType.MouseButton1 then
+
+		SideDragging = false
+	end
+end)
+
+--========================================================
+-- DISTÂNCIA
+--========================================================
+
+BtnMaisDist.MouseButton1Click:Connect(function()
+
+	TAMANHO_PASSO += 2
+
+	LabelDist.Text =
+		"📏 Distância: "..TAMANHO_PASSO
+end)
+
+BtnMenosDist.MouseButton1Click:Connect(function()
+
+	TAMANHO_PASSO =
+		math.max(2,TAMANHO_PASSO - 2)
+
+	LabelDist.Text =
+		"📏 Distância: "..TAMANHO_PASSO
+end)
+
+--========================================================
+-- VELOCIDADE
+--========================================================
+
+BtnMaisVel.MouseButton1Click:Connect(function()
+
+	VELOCIDADE_TP =
+		math.min(0.5,VELOCIDADE_TP + 0.02)
+
+	LabelVel.Text =
+		"⚡ Velocidade: "
+		..string.format("%.2f",VELOCIDADE_TP)
+		.."s"
+end)
+
+BtnMenosVel.MouseButton1Click:Connect(function()
+
+	VELOCIDADE_TP =
+		math.max(0.01,VELOCIDADE_TP - 0.02)
+
+	LabelVel.Text =
+		"⚡ Velocidade: "
+		..string.format("%.2f",VELOCIDADE_TP)
+		.."s"
+end)
+
+--========================================================
+-- ALTURA
+--========================================================
+
+BtnMaisAltura.MouseButton1Click:Connect(function()
+
+	ALTURA_MAXIMA += 2
+
+	LabelAltura.Text =
+		"🔝 Altura de Voo: "..ALTURA_MAXIMA
+end)
+
+BtnMenosAltura.MouseButton1Click:Connect(function()
+
+	ALTURA_MAXIMA =
+		math.max(2,ALTURA_MAXIMA - 2)
+
+	LabelAltura.Text =
+		"🔝 Altura de Voo: "..ALTURA_MAXIMA
+end)
+
+--========================================================
+-- INF JUMP
+--========================================================
+
+BtnInfJump.MouseButton1Click:Connect(function()
+
+	InfJumpAtivo = not InfJumpAtivo
+
+	if InfJumpAtivo then
+
+		BtnInfJump.Text = "🦘 INF JUMP  •  ON"
+		BtnInfJump.BackgroundColor3 =
+			Color3.fromRGB(35,140,75)
+
+	else
+
+		BtnInfJump.Text = "🦘 INF JUMP  •  OFF"
+		BtnInfJump.BackgroundColor3 =
+			Color3.fromRGB(55,55,120)
+	end
+end)
+
+UserInputService.JumpRequest:Connect(function()
+
+	if not InfJumpAtivo then
+		return
+	end
+
+	local Character = LocalPlayer.Character
+	local Humanoid = Character and Character:FindFirstChildOfClass("Humanoid")
+
+	if Humanoid then
+		Humanoid.JumpPower = 50
+		Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+	end
+end)
+
+--========================================================
+-- ANTI RAGDOLL
+--========================================================
+
+local AntiRagdollStates = {
+	Enum.HumanoidStateType.Ragdoll,
+	Enum.HumanoidStateType.FallingDown,
+	Enum.HumanoidStateType.Physics
+}
+
+local function AplicarAntiRagdoll()
+
+	local Character = LocalPlayer.Character
+	local Humanoid = Character and Character:FindFirstChildOfClass("Humanoid")
+
+	if not Humanoid then
+		return
+	end
+
+	for _,State in ipairs(AntiRagdollStates) do
+		Humanoid:SetStateEnabled(State,false)
+	end
+
+	if Humanoid:GetState() == Enum.HumanoidStateType.Ragdoll
+	or Humanoid:GetState() == Enum.HumanoidStateType.FallingDown
+	or Humanoid:GetState() == Enum.HumanoidStateType.Physics then
+
+		Humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+	end
+end
+
+local function DesativarAntiRagdoll()
+
+	local Character = LocalPlayer.Character
+	local Humanoid = Character and Character:FindFirstChildOfClass("Humanoid")
+
+	if not Humanoid then
+		return
+	end
+
+	for _,State in ipairs(AntiRagdollStates) do
+		Humanoid:SetStateEnabled(State,true)
+	end
+end
+
+BtnAntiRagdoll.MouseButton1Click:Connect(function()
+
+	AntiRagdollAtivo = not AntiRagdollAtivo
+
+	if AntiRagdollAtivo then
+
+		BtnAntiRagdoll.Text =
+			"🛡️ ANTI RAGDOLL  •  ON"
+
+		BtnAntiRagdoll.BackgroundColor3 =
+			Color3.fromRGB(35,140,75)
+
+		AplicarAntiRagdoll()
+
+	else
+
+		BtnAntiRagdoll.Text =
+			"🛡️ ANTI RAGDOLL  •  OFF"
+
+		BtnAntiRagdoll.BackgroundColor3 =
+			Color3.fromRGB(55,55,120)
+
+		DesativarAntiRagdoll()
+	end
+end)
+
+LocalPlayer.CharacterAdded:Connect(function(Character)
+
+	if AntiRagdollAtivo then
+
+		task.wait(0.5)
+
+		AplicarAntiRagdoll()
+	end
+end)
+
+RunService.Heartbeat:Connect(function()
+
+	if AntiRagdollAtivo then
+		AplicarAntiRagdoll()
+	end
+end)
+
+--========================================================
+-- SALVAR POSIÇÃO
+--========================================================
+
+BtnSalvar.MouseButton1Click:Connect(function()
+
+	local Character = LocalPlayer.Character
+	local HRP = Character and Character:FindFirstChild("HumanoidRootPart")
+
+	if not HRP then
+		return
+	end
+
+	PontoSalvo = HRP.CFrame
+
+	local Pos = HRP.Position
+
+	Info.Text = string.format(
+		"Alvo: X:%.1f | Y:%.1f | Z:%.1f",
+		Pos.X,
+		Pos.Y,
+		Pos.Z
+	)
+
+	BtnSalvar.Text = "✅ POSIÇÃO SALVA"
+
+	task.wait(1.3)
+
+	BtnSalvar.Text = "💾 SALVAR POSIÇÃO"
+end)
+
+--========================================================
+-- CANCELAR
+--========================================================
+
+BtnCancelar.MouseButton1Click:Connect(function()
+
+	EmMovimento = false
+	DescerParaAlvo = false
+
+	BtnTp.Text = "🚀"
+	BtnDescer.Visible = false
+
+	Info.Text = "🛑 Cancelado!"
+
+	task.wait(1)
+
+	if PontoSalvo then
+
+		local Pos = PontoSalvo.Position
+
+		Info.Text = string.format(
+			"Alvo: X:%.1f | Y:%.1f | Z:%.1f",
+			Pos.X,
+			Pos.Y,
+			Pos.Z
+		)
+	else
+
+		Info.Text = "Nenhuma posição salva"
+	end
+end)
+
+--========================================================
+-- DESCER
+--========================================================
+
+BtnDescer.MouseButton1Click:Connect(function()
+
+	DescerParaAlvo = true
+	BtnDescer.Text = "✅ DESCENDO"
+end)
+
+--========================================================
+-- TP SOBE → RETO → DESCE
+--========================================================
+
+BtnTp.MouseButton1Click:Connect(function()
+
+	if not PontoSalvo then
+
+		Info.Text = "❌ Salve um alvo primeiro!"
+		return
+	end
+
+	if EmMovimento then
+		return
+	end
+
+	local Character = LocalPlayer.Character
+	local HRP = Character and Character:FindFirstChild("HumanoidRootPart")
+
+	if not HRP then
+		return
+	end
+
+	local Alvo = PontoSalvo.Position
+	local AlturaInicial = HRP.Position.Y
+	local AlturaAlvoDeVoo = AlturaInicial + ALTURA_MAXIMA
+	local AlturaAtual = AlturaInicial
+
+	EmMovimento = true
+	DescerParaAlvo = false
+
+	BtnTp.Text = "🛑"
+
+	BtnDescer.Visible = true
+	BtnDescer.Text = "⬇️ DESCER"
+
+	while EmMovimento do
+
+		Character = LocalPlayer.Character
+		HRP = Character and Character:FindFirstChild("HumanoidRootPart")
+
+		if not HRP then
+			break
+		end
+
+		local Agora = HRP.Position
+
+		local Diferenca = Vector3.new(
+			Alvo.X - Agora.X,
+			0,
+			Alvo.Z - Agora.Z
+		)
+
+		local Distancia = Diferenca.Magnit
